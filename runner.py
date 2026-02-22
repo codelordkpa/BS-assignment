@@ -33,8 +33,16 @@ def start_browserstack_test(config):
 
     driver = webdriver.Remote(command_executor=REMOTE_URL, options=options)
     
+    # try:
+    #     run_el_pais_task(driver)
+    # finally:
+    #     driver.quit()
     try:
         run_el_pais_task(driver)
+        driver.execute_script('browserstack_executor: {"action": "setSessionStatus", "arguments": {"status":"passed", "reason": "Scraping and translation completed successfully!"}}')
+        
+    except Exception as e:
+        driver.execute_script(f'browserstack_executor: {{"action": "setSessionStatus", "arguments": {{"status":"failed", "reason": "{str(e)[:50]}"}}}}')
     finally:
         driver.quit()
 
